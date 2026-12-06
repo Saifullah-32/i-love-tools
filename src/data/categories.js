@@ -50,9 +50,11 @@ export const categories = {
     { id: 'batch-watermark', name: 'Batch Watermark', description: 'Apply text watermarks to dozens of images instantly and download them as a ZIP.', icon: FileArchive },
     { id: 'avif-converter', name: 'Next-Gen Img Converter', description: 'Convert legacy images into highly optimized next-gen formats like WebP or AVIF.', icon: ImagePlus },
     { id: 'video-transcoder', name: 'Video Transcoder', description: 'Locally re-encode and transcode video containers (MP4, MKV, AVI) via WebCodecs.', icon: Video },
-    { id: 'audio-converter', name: 'Audio Formatter', description: 'Convert and compress audio tracks between WAV, MP3, and AAC client-side.', icon: Music }
+    { id: 'audio-converter', name: 'Audio Formatter', description: 'Convert and compress audio tracks between WAV, MP3, and AAC client-side.', icon: Music },
+    { id: 'img-to-base64', name: 'Image to Base64', description: 'Encode local images into Base64 data URIs ready for inline HTML or CSS.', icon: Image }
   ],
   "Developer & Code": [
+    { id: 'html-to-jsx', name: 'HTML to React JSX', description: 'Convert standard HTML markup and attributes into clean React JSX syntax.', icon: Code2 },
     { id: 'svg-to-jsx', name: 'SVG to React JSX', description: 'Clean and convert raw SVG code into fully functional React JSX components.', icon: Code2 },
     { id: 'css-to-tailwind', name: 'CSS to Tailwind', description: 'Convert standard CSS property blocks into modern Tailwind CSS utility classes.', icon: Wind },
     { id: 'chmod-calc', name: 'Chmod Calculator', description: 'Visually calculate Linux file permissions to generate numeric and symbolic chmod values.', icon: BoxSelect },
