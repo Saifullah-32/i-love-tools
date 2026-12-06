@@ -19,7 +19,7 @@ function escapeXml(str) {
 
 async function generateSitemap() {
   const mod = await import(pathToFileURL(categoriesPath).href);
-  const rawCategories = mod.categories || mod.default || [];
+  const rawCategories = mod.categories || mod.default || {};
   const toolIds = new Set();
 
   if (Array.isArray(mod.flatTools)) {
@@ -28,8 +28,12 @@ async function generateSitemap() {
     }
   }
 
-  for (const cat of rawCategories) {
-    const list = cat?.tools || cat?.items || [];
+  const categoryGroups = Array.isArray(rawCategories)
+    ? rawCategories
+    : Object.values(rawCategories);
+
+  for (const group of categoryGroups) {
+    const list = Array.isArray(group) ? group : group?.tools || group?.items || [];
     for (const tool of list) {
       if (tool?.id) toolIds.add(tool.id);
     }
