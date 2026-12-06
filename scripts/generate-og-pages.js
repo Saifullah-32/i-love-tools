@@ -10,7 +10,7 @@ const categoriesPath = path.join(rootDir, 'src', 'data', 'categories.js');
 
 const SITE_URL = 'https://ilovetools.dev';
 const SITE_NAME = 'I Love Tools';
-const DEFAULT_IMAGE = `${SITE_URL}/favicon.png`;
+const DEFAULT_IMAGE = `${SITE_URL}/og-image.png`;
 
 function escapeHtml(str) {
   return String(str ?? '')
@@ -29,7 +29,6 @@ function injectMetaTags(baseHtml, page) {
   const safeUrl = escapeHtml(url);
   const safeImage = escapeHtml(image);
 
-  // Strip existing title, description, canonical, OG, and Twitter tags to prevent duplicates
   let html = baseHtml
     .replace(/<title>[\s\S]*?<\/title>\s*/i, '')
     .replace(/<meta\s+name=["']description["'][^>]*>\s*/gi, '')
@@ -47,7 +46,10 @@ function injectMetaTags(baseHtml, page) {
     `  <meta property="og:description" content="${safeDesc}" />`,
     `  <meta property="og:url" content="${safeUrl}" />`,
     `  <meta property="og:image" content="${safeImage}" />`,
-    `  <meta name="twitter:card" content="summary" />`,
+    `  <meta property="og:image:width" content="1200" />`,
+    `  <meta property="og:image:height" content="630" />`,
+    `  <meta property="og:image:alt" content="${safeTitle}" />`,
+    `  <meta name="twitter:card" content="summary_large_image" />`,
     `  <meta name="twitter:title" content="${safeTitle}" />`,
     `  <meta name="twitter:description" content="${safeDesc}" />`,
     `  <meta name="twitter:image" content="${safeImage}" />`,
@@ -109,6 +111,13 @@ async function generateOgPages() {
   }
 
   const staticPages = [
+    {
+      route: '/',
+      title: 'I Love Tools | 102+ Free, Fast & Private Client-Side Web Utilities',
+      description:
+        'Process PDFs, edit images, format code, encrypt files, and convert data locally in your browser. 100% free with zero server uploads.',
+      url: `${SITE_URL}/`,
+    },
     {
       route: '/tools',
       title: 'All 102 Free Client-Side Web Tools | I Love Tools',
