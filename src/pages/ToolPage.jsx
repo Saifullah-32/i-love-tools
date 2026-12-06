@@ -1,33 +1,34 @@
 import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, CheckCircle2, AlertCircle } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, AlertCircle, Star } from 'lucide-react';
+import { useToolPreferences } from '../hooks/useToolPreferences';
 
 // === UI COMPONENTS ===
-const Toast = ({ message, type }) => ( 
-  <motion.div layout initial={{ opacity: 0, y: 50, scale: 0.3 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, scale: 0.5, transition: { duration: 0.2 } }} className={`toast ${type}`}> 
-    {type === 'success' ? <CheckCircle2 size={20} /> : <AlertCircle size={20} />} <span>{message}</span> 
-  </motion.div> 
+const Toast = ({ message, type }) => (
+  <motion.div layout initial={{ opacity: 0, y: 50, scale: 0.3 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, scale: 0.5, transition: { duration: 0.2 } }} className={`toast ${type}`}>
+    {type === 'success' ? <CheckCircle2 size={20} /> : <AlertCircle size={20} />} <span>{message}</span>
+  </motion.div>
 );
 
-const ToolCard = ({ tool }) => ( 
-  <Link className="tool-card" to={`/tool/${tool.id}`}> 
-    <div className="tool-card-header"><div className="tool-card-icon"><tool.icon size={24} /></div><h3>{tool.name}</h3></div> 
-    <p>{tool.description}</p> 
-  </Link> 
+const ToolCard = ({ tool }) => (
+  <Link className="tool-card" to={`/tool/${tool.id}`}>
+    <div className="tool-card-header"><div className="tool-card-icon"><tool.icon size={24} /></div><h3>{tool.name}</h3></div>
+    <p>{tool.description}</p>
+  </Link>
 );
 
-const RelatedTools = ({ currentTool, categories }) => { 
-  let catName = Object.keys(categories).find(cat => categories[cat].some(t => t.id === currentTool.id)); 
-  if (!catName) return null; 
-  const related = categories[catName].filter(t => t.id !== currentTool.id).slice(0, 3); 
-  if (related.length === 0) return null; 
-  return ( 
-    <motion.div initial={{opacity:0}} whileInView={{opacity:1}} viewport={{once:true}} style={{marginTop: '3rem', paddingTop: '2rem', borderTop: '1px solid var(--border)', width: '100%', maxWidth: '1200px'}}> 
-      <h3 style={{marginBottom: '1rem', fontSize: '1.2rem', textAlign: 'left'}}>Related Tools</h3> 
-      <div className="responsive-grid" style={{textAlign: 'left'}}> {related.map(t => <ToolCard key={t.id} tool={t} />)} </div> 
-    </motion.div> 
-  ); 
+const RelatedTools = ({ currentTool, categories }) => {
+  let catName = Object.keys(categories).find(cat => categories[cat].some(t => t.id === currentTool.id));
+  if (!catName) return null;
+  const related = categories[catName].filter(t => t.id !== currentTool.id).slice(0, 3);
+  if (related.length === 0) return null;
+  return (
+    <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} style={{ marginTop: '3rem', paddingTop: '2rem', borderTop: '1px solid var(--border)', width: '100%', maxWidth: '1200px' }}>
+      <h3 style={{ marginBottom: '1rem', fontSize: '1.2rem', textAlign: 'left' }}>Related Tools</h3>
+      <div className="responsive-grid" style={{ textAlign: 'left' }}> {related.map(t => <ToolCard key={t.id} tool={t} />)} </div>
+    </motion.div>
+  );
 };
 
 // === TOOL REGISTRY ===
@@ -165,13 +166,15 @@ export default function ToolPageWrapper({ flatTools, categories }) {
   const { id } = useParams();
   const tool = flatTools.find((t) => t.id === id);
   const [toasts, setToasts] = useState([]);
+  const { isFavorite, toggleFavorite, recordRecent } = useToolPreferences();
 
-  useEffect(() => { 
+  useEffect(() => {
     if (tool) {
-      window.scrollTo(0, 0); 
-      document.title = `Free ${tool.name} Tool | Secure & Private - I Love Tools`; 
+      window.scrollTo(0, 0);
+      document.title = `Free ${tool.name} Tool | Secure & Private - I Love Tools`;
+      recordRecent(tool.id);
     }
-  }, [tool]);
+  }, [tool, recordRecent]);
 
   if (!tool) {
     return (
@@ -183,10 +186,17 @@ export default function ToolPageWrapper({ flatTools, categories }) {
     );
   }
 
-  const showToast = (message, type = 'success') => { 
-    const toastId = Date.now(); 
-    setToasts(prev => [...prev, { id: toastId, message, type }]); 
-    setTimeout(() => { setToasts(prev => prev.filter(t => t.id !== toastId)); }, 3500); 
+  const showToast = (message, type = 'success') => {
+    const toastId = Date.now();
+    setToasts(prev => [...prev, { id: toastId, message, type }]);
+    setTimeout(() => { setToasts(prev => prev.filter(t => t.id !== toastId)); }, 3500);
+  };
+
+  const pinned = isFavorite(tool.id);
+
+  const handlePinToggle = () => {
+    toggleFavorite(tool.id);
+    showToast(pinned ? `Removed ${tool.name} from favorites` : `Pinned ${tool.name} to favorites`);
   };
 
   const ActiveToolComponent = toolComponents[tool.id];
@@ -198,7 +208,29 @@ export default function ToolPageWrapper({ flatTools, categories }) {
       </div>
 
       <div className="tool-header">
-        <Link className="back-btn" to="/tools"><ArrowLeft size={16} /> Browse all tools</Link>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '12px', flexWrap: 'wrap', marginBottom: '8px' }}>
+          <Link className="back-btn" to="/tools" style={{ margin: 0 }}><ArrowLeft size={16} /> Browse all tools</Link>
+          <button
+            type="button"
+            onClick={handlePinToggle}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+              padding: '6px 12px',
+              borderRadius: '10px',
+              border: '1px solid var(--border)',
+              background: 'var(--bg-card)',
+              color: pinned ? '#f59e0b' : 'var(--text-muted)',
+              fontSize: '0.85rem',
+              fontWeight: '600',
+              cursor: 'pointer',
+            }}
+          >
+            <Star size={15} fill={pinned ? '#f59e0b' : 'none'} />
+            {pinned ? 'Pinned' : 'Pin Tool'}
+          </button>
+        </div>
         <h1>{tool.name}</h1>
         <p>{tool.description}</p>
       </div>
@@ -218,18 +250,18 @@ export default function ToolPageWrapper({ flatTools, categories }) {
 
       <RelatedTools categories={categories} currentTool={tool} />
 
-      <div style={{ marginTop: '60px', padding: '50px 40px', borderTop: '1px solid var(--border)', color: 'var(--text-main)', background: 'var(--bg-card)', borderRadius: '24px', width:'100%', maxWidth:'1000px', textAlign:'left', boxShadow:'0 10px 30px rgba(0,0,0,0.05)' }}>
-        <h2 style={{ fontSize: '2rem', marginBottom: '20px', fontWeight:'800' }}>Free Client-Side {tool.name} Utility</h2>
-        <p style={{ marginBottom: '30px', color:'var(--text-muted)', lineHeight: '1.8', fontSize:'1.1rem' }}>
+      <div style={{ marginTop: '60px', padding: '50px 40px', borderTop: '1px solid var(--border)', color: 'var(--text-main)', background: 'var(--bg-card)', borderRadius: '24px', width: '100%', maxWidth: '1000px', textAlign: 'left', boxShadow: '0 10px 30px rgba(0,0,0,0.05)' }}>
+        <h2 style={{ fontSize: '2rem', marginBottom: '20px', fontWeight: '800' }}>Free Client-Side {tool.name} Utility</h2>
+        <p style={{ marginBottom: '30px', color: 'var(--text-muted)', lineHeight: '1.8', fontSize: '1.1rem' }}>
           Are you looking for a secure, fast, and reliable solution for <strong>{tool.name.toLowerCase()}</strong>? 
           Our free client-side tool is designed to solve your problems instantly. 
           {tool.description}
         </p>
-        <h3 style={{ fontSize: '1.5rem', marginBottom: '20px', fontWeight:'700' }}>Why Choose I Love Tools?</h3>
-        <ul style={{ marginBottom: '20px', color:'var(--text-muted)', paddingLeft: '25px', lineHeight: '1.8', fontSize:'1.1rem' }}>
-          <li style={{marginBottom: '15px'}}><strong>Zero-Trust Security Architecture:</strong> Your files never leave your immediate device storage. Because this utility processes data 100% client-side via JavaScript, there are absolutely no server uploads, meaning zero risk of accidental data breaches or intercept leaks.</li>
-          <li style={{marginBottom: '15px'}}><strong>Instantaneous Execution Speed:</strong> Say goodbye to waiting for massive files to upload across slow networks.</li>
-          <li style={{marginBottom: '10px'}}><strong>Unlimited Access:</strong> We never restrict your file sizes or limit how many times you can run scripts daily.</li>
+        <h3 style={{ fontSize: '1.5rem', marginBottom: '20px', fontWeight: '700' }}>Why Choose I Love Tools?</h3>
+        <ul style={{ marginBottom: '20px', color: 'var(--text-muted)', paddingLeft: '25px', lineHeight: '1.8', fontSize: '1.1rem' }}>
+          <li style={{ marginBottom: '15px' }}><strong>Zero-Trust Security Architecture:</strong> Your files never leave your immediate device storage. Because this utility processes data 100% client-side via JavaScript, there are absolutely no server uploads, meaning zero risk of accidental data breaches or intercept leaks.</li>
+          <li style={{ marginBottom: '15px' }}><strong>Instantaneous Execution Speed:</strong> Say goodbye to waiting for massive files to upload across slow networks.</li>
+          <li style={{ marginBottom: '10px' }}><strong>Unlimited Access:</strong> We never restrict your file sizes or limit how many times you can run scripts daily.</li>
         </ul>
       </div>
     </motion.div>

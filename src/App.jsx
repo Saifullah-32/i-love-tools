@@ -5,7 +5,8 @@ import { Search, ChevronDown } from 'lucide-react';
 import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/react';
 import AdBanner from './AdBanner';
-import { categories, flatTools, popularToolIds } from './data/categories';
+import QuickSearchModal from './components/QuickSearchModal';
+import { categories, flatTools } from './data/categories';
 import './App.css';
 
 // Lazy load pages to split code by route
@@ -21,15 +22,15 @@ function AppContent() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const handleMouseEnter = (category) => { 
-    if (typeof window !== 'undefined' && window.innerWidth > 900) setActiveDropdown(category); 
+  const handleMouseEnter = (category) => {
+    if (typeof window !== 'undefined' && window.innerWidth > 900) setActiveDropdown(category);
   };
-  const handleMouseLeave = () => { 
-    if (typeof window !== 'undefined' && window.innerWidth > 900) setActiveDropdown(null); 
+  const handleMouseLeave = () => {
+    if (typeof window !== 'undefined' && window.innerWidth > 900) setActiveDropdown(null);
   };
-  const handleMobileClick = (category) => { 
+  const handleMobileClick = (category) => {
     if (typeof window !== 'undefined' && window.innerWidth <= 900) {
-      setActiveDropdown(activeDropdown === category ? null : category); 
+      setActiveDropdown(activeDropdown === category ? null : category);
     }
   };
 
@@ -61,10 +62,17 @@ function AppContent() {
           </nav>
 
           {/* Right: Search */}
-          <div style={{ display: 'flex', alignItems: 'center' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <div className="search-container" style={{ width: '240px' }}>
               <Search className="search-icon" size={16} />
-              <input type="text" placeholder="Search 80+ tools..." className="search-bar" value={searchQuery} onChange={handleSearch} style={{ padding: '8px 12px 8px 36px', background: 'var(--bg-base)' }} />
+              <input
+                type="text"
+                placeholder="Search 102 tools... (Ctrl+K)"
+                className="search-bar"
+                value={searchQuery}
+                onChange={handleSearch}
+                style={{ padding: '8px 12px 8px 36px', background: 'var(--bg-base)' }}
+              />
             </div>
           </div>
 
@@ -111,11 +119,12 @@ function AppContent() {
         <p style={{ color: 'var(--text-main)', marginBottom: '8px', fontWeight: '500' }}>I Love Tools &copy; {new Date().getFullYear()}</p>
         <p style={{ marginBottom: '16px' }}>The modern platform for client-side utilities.</p>
         <div style={{ display: 'flex', justifyContent: 'center', gap: '20px' }}>
-          <Link to="/about" style={{ transition: 'color 0.2s' }} onMouseOver={(e) => e.target.style.color='var(--text-main)'} onMouseOut={(e) => e.target.style.color='var(--text-muted)'}>About Us</Link>
-          <Link to="/contact" style={{ transition: 'color 0.2s' }} onMouseOver={(e) => e.target.style.color='var(--text-main)'} onMouseOut={(e) => e.target.style.color='var(--text-muted)'}>Contact</Link>
+          <Link to="/about" style={{ transition: 'color 0.2s' }} onMouseOver={(e) => e.target.style.color = 'var(--text-main)'} onMouseOut={(e) => e.target.style.color = 'var(--text-muted)'}>About Us</Link>
+          <Link to="/contact" style={{ transition: 'color 0.2s' }} onMouseOver={(e) => e.target.style.color = 'var(--text-main)'} onMouseOut={(e) => e.target.style.color = 'var(--text-muted)'}>Contact</Link>
         </div>
       </footer>
 
+      <QuickSearchModal flatTools={flatTools} />
       <Analytics />
       <SpeedInsights />
     </div>
